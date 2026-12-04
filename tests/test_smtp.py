@@ -21,17 +21,18 @@ GNU Lesser General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License
 along with this program. If not, see https://www.gnu.org/licenses/
 """
+import sys
 import html
 import logging
 import unittest
+import warnings
 import email.policy
 from email.message import MIMEPart
 from email.message import EmailMessage
 from smtplib import SMTP
 import igbpyutils.error
-from dummy_servers.smtp import DummySMTPServer
 
-# spell-checker: ignore preferencelist
+# spell-checker: ignore aiosmtpd preferencelist
 
 VERBOSE = False
 
@@ -52,6 +53,16 @@ def send_test_mail(*, subj :str, body :str, smtp_server :str, smtp_port :int, as
 class TestSMTPServer(unittest.TestCase):
 
     def test_smtp(self) -> None:
+        with warnings.catch_warnings():
+            # aiosmtpd 1.4.6 imports typing.ByteString, which is deprecated as of 3.15.
+            # https://github.com/aio-libs/aiosmtpd/issues?q=ByteString shows that this appears to be fixed
+            # in master, but the package hasn't had a release since then.
+            if sys.version_info[:2] == (3, 15):  # pragma: no branch  # cover-req-ge3.15  # cover-req-lt3.16
+                warnings.filterwarnings(
+                    'ignore', message=r"'typing\.ByteString' and 'collections\.abc\.ByteString' are deprecated",
+                    category=DeprecationWarning, module=r'^aiosmtpd\.proxy_protocol$' )
+            from dummy_servers.smtp import DummySMTPServer  # pylint: disable=import-outside-toplevel
+
         igbpyutils.error.logging_config(level=logging.DEBUG if VERBOSE else logging.INFO)
         with DummySMTPServer(verbose=VERBOSE) as smtp:
             send_test_mail(subj='Test1', body='Hello, World!', smtp_server=smtp.host, smtp_port=smtp.port)
