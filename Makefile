@@ -55,7 +55,8 @@ installdeps:  ## Install project dependencies
 	$(PYTHON3BIN) -m pip install --upgrade --upgrade-strategy=eager --no-warn-script-location 'pip>=25.1'
 	# Note `--editable .` only installs this project as editable, not all deps. It also installs the project's dependencies.
 	$(PYTHON3BIN) -m pip install --upgrade --upgrade-strategy=eager --no-warn-script-location --editable . --group dev \
-		--find-links https://github.com/cgohlke/python-ldap-build/releases/expanded_assets/v3.4.5
+		--find-links https://github.com/cgohlke/python-ldap-build/releases/expanded_assets/v3.4.5 \
+		--find-links https://github.com/cgohlke/python-ldap-build/releases/expanded_assets/v3.4.8-1
 	# other examples: git lfs install / npm ci
 	$(PYTHON3BIN) dev/patch_lib.py
 
@@ -95,6 +96,8 @@ shellcheck:  ## Run shellcheck
 # A couple of special things about this recipe: the "; \" are needed because the `make` on macOS GH Action runners
 # doesn't support .ONESHELL. And there are some workarounds for getting the commands to run in a sandbox as well.
 # https://microsoft.github.io/pyright/#/command-line
+# The --jobs==1 on Python 3.15 is a workaround: https://github.com/pylint-dev/pylint/issues/11528#issuecomment-6775070013
+# spell: ignore elif
 ver-checks:  ## Checks that depend on the Python version
 	@set -euo pipefail; \
 	pyright_cfg=".tmp_pyright_config-$$$$.json"; \
@@ -109,6 +112,8 @@ ver-checks:  ## Checks that depend on the Python version
 			>/dev/null 2>&1; then \
 		flake8_opts+=(--jobs=1); \
 		pylint_opts+=(--jobs=1 --persistent=no); \
+	elif $(PYTHON3BIN) -c 'import sys; sys.exit(0 if sys.version_info.major==3 and sys.version_info.minor==15 else 1)'; then \
+		pylint_opts+=(--jobs=1); \
 	fi; \
 	set -x; \
 	$(PYTHON3BIN) -m pyright --project "$$pyright_cfg" $(py_code_locs); \

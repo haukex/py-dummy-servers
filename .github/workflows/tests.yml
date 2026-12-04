@@ -19,8 +19,7 @@ jobs:
         # The macOS GH Action Runners apparently don't have Docker installed.
         # os: [Ubuntu, Windows, macOS]
         os: [Ubuntu]
-        # Remember that some tests below only run on one version, so keep that up-to-date.
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     runs-on: ${{ matrix.os }}-latest
     steps:
       - name: Disable autocrlf on Windows

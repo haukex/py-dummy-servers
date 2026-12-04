@@ -10,6 +10,13 @@ You can include this library in your `requirements.txt` as follows:
 dummy-servers@git+https://github.com/haukex/py-dummy-servers.git@v0.3.0
 ```
 
+And to get the `python-ldap` dependency on Windows, you will have to specify
+`--find-links` to `pip` - see [pyproject.toml](./pyproject.toml)
+and the [Makefile](./Makefile).
+
+
+<!-- spell: ignore pyproject -->
+
 Author, Copyright, and License
 ------------------------------
 

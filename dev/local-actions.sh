@@ -7,13 +7,22 @@ cd -- "$( dirname -- "${BASH_SOURCE[0]}" )"/..
 ##### Run tests locally
 # The intention of this script is to allow the user to run the same actions as are run by the
 # GitHub Actions in the local environment, i.e. across multiple Python versions.
+# Use `-i` to always run `make installdeps`, for example after updating dependency versions.
 #
 # WARNING: This script requires that you've set up `python3.X` aliases to the various Python versions!
 # See also: https://github.com/haukex/toolshed/blob/main/notes/Python.md
 ###
 # Reminder: Keep these checks in sync with `.github/workflows/tests.yml`.
 
-usage() { echo "Usage: $0 VENV_PATH" 1>&2; exit 1; }
+usage() { echo "Usage: $0 [-i] VENV_PATH" 1>&2; exit 1; }
+always_installdeps=
+while getopts "i" opt; do
+    case "${opt}" in
+        i) always_installdeps=1 ;;
+        *) usage ;;
+    esac
+done
+shift $((OPTIND-1))
 [[ $# -eq 1 ]] || usage
 venv_path="$1"
 test -d "$venv_path" || usage
@@ -39,11 +48,14 @@ activate_venv () {  # argument: python version (X.Y)
 }
 
 # Reminder: Keep version list in sync with `.github/workflows/tests.yml`.
-for py_ver in 3.11 3.12 3.13 3.14; do
+for py_ver in 3.11 3.12 3.13 3.14 3.15; do
     echo -e "\e[1;33m====================================================> Python $py_ver <====================================================\e[0m"
 
     if [ -e "$venv_path/.venv$py_ver" ]; then
         activate_venv $py_ver
+        if [[ $always_installdeps ]]; then
+            make installdeps
+        fi
     else
         python$py_ver -m venv "$venv_path/.venv$py_ver"
         activate_venv $py_ver
@@ -55,3 +67,5 @@ for py_ver in 3.11 3.12 3.13 3.14; do
     echo -e "\e[1;32m*** Done with Python $py_ver\e[0m"
 done
 echo -e "\n=====> \e[1;32mALL GOOD\e[0m <====="
+
+# spell: ignore installdeps
