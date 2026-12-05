@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dummy-servers"
 description = "Dummy Servers for Testing"
-version = "0.3.0"
+version = "0.4.1"
 authors = [ { name="Hauke D", email="haukex@zero-g.net" } ]
 # https://spdx.org/licenses/
 license = "LGPL-3.0-or-later"
@@ -56,7 +56,7 @@ dev = [
     # for tests:
     "requests == 2.34.2",
     "types-requests",
-    "SQLAlchemy >= 2.0.52",
+    "SQLAlchemy >= 2.1.10",
 ]
 [project.optional-dependencies]
 # "tag" = ["package>=1.2.3"]
